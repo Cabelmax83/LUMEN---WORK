@@ -15,6 +15,11 @@ idle = []
 run = []
 count = 0
 
+animations = {
+    "idle": idle,
+    "run": run
+}
+
 screen = pygame.display.set_mode((800, 600))
 game_surface = pygame.Surface((800, 600))
 ZOOM = 1.0
@@ -26,13 +31,11 @@ clock = pygame.time.Clock()
 def SpriteSheetCutter(image_path, sprite_width, sprite_height):
     sprite_sheet = pygame.image.load(image_path).convert_alpha()
     sheet_width, sheet_height = sprite_sheet.get_size()
-    sprites = []
-
-    for y in range(0, sheet_height, sprite_height):
-        for x in range(0, sheet_width, sprite_width):
-            rect = pygame.Rect(x, y, sprite_width, sprite_height)
-            sprite = sprite_sheet.subsurface(rect)
-            sprites.append(sprite)
+    sprites = [
+                sprite_sheet.subsurface(pygame.Rect(x, y, sprite_width, sprite_height))
+                for y in range(0, sheet_height, sprite_height)
+                for x in range(0, sheet_width, sprite_width)
+              ]
 
     return sprites
 
@@ -113,10 +116,9 @@ while running:
     if math.floor(count) >= 8:
         count = 0
 
-    if hero_animation == "idle":
-        game_surface.blit(idle[hero_direction][0][math.floor(count)], (hero_x, hero_y))
-    elif hero_animation == "run":
-        game_surface.blit(run[hero_direction][0][math.floor(count)], (hero_x, hero_y))
+    sprite = animations[hero_animation][hero_direction][0]
+    frame = [math.floor(count)]
+    game_surface.blit(animations[hero_animation][hero_direction][0][math.floor(count)], (hero_x, hero_y))
 
     zoomed_surface = pygame.transform.scale(
         game_surface,
