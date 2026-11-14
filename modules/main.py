@@ -3,9 +3,13 @@ from animation import Animation
 from settings import clock, maps_folder
 from player import Player
 from map import Map
+from camera1 import Camera
 pygame.init()
 
 screen = pygame.display.set_mode((800,600))
+
+# Import the camera
+camera = Camera(800, 600)
 
 # Import the player
 hero = Player(2, 84, 84)
@@ -27,11 +31,14 @@ while gameRunning:
     # Update the player
     hero.UpdatePlayer(dt)
 
+    # Update the camera
+    camera.UpdateCamera(hero)
+
     # Draw the map
-    map.DrawMap(screen)
+    map.DrawMap(screen, camera)
 
     # Draw the player
-    hero.DrawPlayer(screen)
+    hero.DrawPlayer(screen, camera)
 
     pygame.display.flip()
 

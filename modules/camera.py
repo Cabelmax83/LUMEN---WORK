@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import pygame, math, pytmx
 from pathlib import Path
 
@@ -241,13 +240,3 @@ while running:
 
 
 pygame.quit()
-=======
-import pygame
-pygame.init()
-
-class Camera():
-    def __init__(self):
-        self.x = 0
-        self.y = 0
-        self.offset = pygame.Vector2(self.x, self.y)
->>>>>>> dd0e42a (Update LUMEN)

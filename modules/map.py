@@ -15,5 +15,5 @@ class Map:
                     if tile:
                         self.mapSurface.blit(tile, (x * self.tmxData.tilewidth, y *self.tmxData.tileheight))
 
-    def DrawMap(self, screen):        
-        screen.blit(self.mapSurface, (0, 0))
+    def DrawMap(self, screen, camera):        
+        screen.blit(self.mapSurface, camera.Apply((0, 0)))

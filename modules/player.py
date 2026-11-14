@@ -56,7 +56,9 @@ class Player():
             self.animationCount = 0
 
 
-    def DrawPlayer(self, screen):
+    def DrawPlayer(self, screen, camera):
         # for animation in self.animationsList:
         #     screen.blit(self.animationsList[self.animationsMeaning[self.currentAnimation][self.direction]])
-        screen.blit(self.sprite[math.floor(self.animationCount)], (self.x,self.y))
+        self.scaledImage = pygame.transform.scale_by(self.image, camera.zoom)
+        screen_position = camera.Apply((self.x,self.y))
+        screen.blit(self.sprite[math.floor(self.animationCount)], screen_position)
