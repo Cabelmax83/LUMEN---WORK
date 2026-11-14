@@ -1,0 +1,10 @@
+# Environnement Python
+.venv/
+
+# Fichiers Python temporaires
+__pycache__/
+*.pyc
+
+# Configuration des éditeurs
+.vscode/
+.idea/
