@@ -1,22 +1,31 @@
-import pygame
-from main import animations_folder
+import pygame, math
 from animation import Animation
+from settings import animations_folder, clock
 pygame.init()
 
 class Player():
     def __init__(self, numberOfAnimations, spriteWidth, spriteHeight):
         # Create a hierarchy for the animations
-        self.playerAnimations = []
-        for i in range(numberOfAnimations):
-            self.playerAnimations.append(Animation(animations_folder, 84, 84, 8))
+        self.playerAnimations = Animation(animations_folder, spriteWidth, spriteHeight, numberOfAnimations)
 
-    def UpdatePlayer(self):
+        # Manage the player variables
+        self.x = 0
+        self.y = 0
+        self.speed = 350
+        self.currentAnimation = 'IDLE'
+        self.animationCount = 0
+        self.direction = 4
+        self.animationStrToInt = {
+            'IDLE': 0,
+            'RUN': 1
+        }
+
+    def UpdatePlayer(self, dt):
         # Update player direction
         keyboardKeys = pygame.key.get_pressed()
-        self.dx = keyboardKeys[pygame.K_z] - keyboardKeys[pygame.K_s]
-        self.dy = keyboardKeys[pygame.K_q] - keyboardKeys[pygame.K_d]
+        self.dy = keyboardKeys[pygame.K_s] - keyboardKeys[pygame.K_z]
+        self.dx = keyboardKeys[pygame.K_d] - keyboardKeys[pygame.K_q]
         self.directions = {
-            (0, 0): None,
             (1, 0): 0,    # Right
             (1, -1): 2,   # Up-Right
             (0, -1): 1,   # Up
@@ -26,11 +35,30 @@ class Player():
             (0, 1): 4,    # Down
             (1, 1): 5     # Down-Right
         }    
-        self.direction = self.directions((self.dx, self.dy))
         # Update player animation and current state
-        self.currentAnimation = 'IDLE'
+        if self.dx != 0 or self.dy != 0:
+            self.direction = self.directions[(self.dx, self.dy)]
+            self.currentAnimation = 'RUN'
+            lenght = math.sqrt(self.dx**2 + self.dy**2)
+            self.dx /= lenght
+            self.dy /= lenght
+        else:
+            self.currentAnimation = 'IDLE'
+            
 
-    def DrawPlayer(self, screen, x, y):
-        self.x = x; self.y = y
-        for animation in self.animationsList:
-            screen.blit(self.animationsList[self.animationsMeaning[self.currentAnimation][self.direction]])
+        # Update the player position
+        self.x += self.dx * self.speed * dt
+        self.y += self.dy * self.speed * dt
+        # Increasing and resetting the animationCount
+        self.animationCount += 10*dt
+        self.sprite = self.playerAnimations.animationList[self.animationStrToInt[self.currentAnimation]]['Animations'][self.direction]['AnimationFrames']
+        if self.animationCount >= len(self.sprite):
+            self.animationCount = 0
+
+
+    def DrawPlayer(self, screen):
+        # for animation in self.animationsList:
+        #     screen.blit(self.animationsList[self.animationsMeaning[self.currentAnimation][self.direction]])
+        screen.fill((0, 0, 0))
+        screen.blit(self.sprite[math.floor(self.animationCount)], (self.x,self.y))
+        pygame.display.flip()

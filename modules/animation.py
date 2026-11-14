@@ -1,7 +1,6 @@
 import pygame
-from modules.main import SpriteSheetCutter, assets_folder
+from spriteSheetCutter import SpriteSheetCutter
 from pathlib import Path
-pygame.init()
 
 
 class Animation:
@@ -34,7 +33,8 @@ class Animation:
                     frames = SpriteSheetCutter(
                         spriteSheet,
                         spriteWidth,
-                        spriteHeight
+                        spriteHeight,
+                        frameNumber=8
                     )
 
                     currentDirectionAnimation["AnimationFrames"].extend(frames)
@@ -44,5 +44,3 @@ class Animation:
                 )
 
             self.animationList.append(currentAnimation)
-
-        
