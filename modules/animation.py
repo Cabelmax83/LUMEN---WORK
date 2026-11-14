@@ -1,5 +1,5 @@
 import pygame
-from main import SpriteSheetCutter, assets_folder
+from modules.main import SpriteSheetCutter, assets_folder
 from pathlib import Path
 pygame.init()
 

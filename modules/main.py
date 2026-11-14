@@ -2,7 +2,7 @@ import pygame, math, pytmx
 from pathlib import Path
 pygame.init()
 
-assets_folder = Path(__file__).parent / "assets"
+assets_folder = Path(__file__).parent.parent / "assets"
 animations_folder = assets_folder / "animations"
 
 hero_direction = 0

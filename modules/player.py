@@ -1,8 +1,8 @@
 # A reparer
 
 import pygame
-from main import animations_folder
-from animation import Animation
+from modules.main import animations_folder
+from modules.animation import Animation
 pygame.init()
 
 class Player():
