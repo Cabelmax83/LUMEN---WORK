@@ -1,40 +1,38 @@
-import pygame, math, pytmx
-from pathlib import Path
+import pygame
+from animation import Animation
+from settings import clock, maps_folder
+from player import Player
+from map import Map
 pygame.init()
 
-screen = pygame.display.set_mode((800, 600))
-game_surface = pygame.Surface((800, 600))
-ZOOM = 1.0
+screen = pygame.display.set_mode((800,600))
 
-title = pygame.display.set_caption("My Game")
+# Import the player
+hero = Player(2, 84, 84)
 
-# Load de la map
-tmx_data = pytmx.load_pygame('assets/map_test.tmx')
+# Import the map
+map = Map(maps_folder / "map_test.tmx")
 
-running = True
-while running:
+gameRunning = True
+while gameRunning:
 
-        if event.type == pygame.MOUSEWHEEL:
-            ZOOM += event.y * 0.25
-            ZOOM = max(1.0, min(ZOOM, 4.0))      
+    dt = clock.tick(60) / 1000
 
-    zoomed_map = pygame.transform.scale(
-    map_surface,
-    (int(map_surface.get_width() * 0.25 * ZOOM),
-     int(map_surface.get_height() * 0.25 * ZOOM))
-    )
-
-    game_surface.blit(zoomed_map, (0, 0))
-
-    zoomed_surface = pygame.transform.scale(
-        game_surface,
-        (int(800 * ZOOM), int(600 * ZOOM))
-    )
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            gameRunning = False
 
     screen.fill((0, 0, 0))
-    screen.blit(zoomed_surface, (0, 0))
+
+    # Update the player
+    hero.UpdatePlayer(dt)
+
+    # Draw the map
+    map.DrawMap(screen)
+
+    # Draw the player
+    hero.DrawPlayer(screen)
 
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()

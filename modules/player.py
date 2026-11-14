@@ -59,6 +59,4 @@ class Player():
     def DrawPlayer(self, screen):
         # for animation in self.animationsList:
         #     screen.blit(self.animationsList[self.animationsMeaning[self.currentAnimation][self.direction]])
-        screen.fill((0, 0, 0))
         screen.blit(self.sprite[math.floor(self.animationCount)], (self.x,self.y))
-        pygame.display.flip()
