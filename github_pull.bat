@@ -1,36 +1,39 @@
+
 @echo off
-title LUMEN - GitHub Update
+title LUMEN - GitHub Pull
 
 cd /d "%~dp0"
 
-echo ================================
-echo       LUMEN - GITHUB UPDATE
-echo ================================
+echo ========================================
+echo       LUMEN - GITHUB PULL
+echo ========================================
 echo.
 
+echo Recuperation des modifications GitHub...
 git fetch origin
 
 if errorlevel 1 (
     echo ERREUR : Impossible de contacter GitHub.
     pause
-    exit /b
+    exit /b 1
 )
 
 echo.
-echo Mise a jour de assets/ et main.py...
+echo Mise a jour du projet...
 echo.
 
-git restore --source=origin/main --worktree -- assets/ main.py
+git pull --rebase origin main
 
 if errorlevel 1 (
-    echo ERREUR : La mise a jour a echoue.
+    echo.
+    echo ERREUR : La synchronisation a echoue.
+    echo Verifie les eventuels conflits.
     pause
-    exit /b
+    exit /b 1
 )
 
 echo.
-echo ================================
-echo       MISE A JOUR TERMINEE
-echo ================================
-echo.
+echo ========================================
+echo       MISE A JOUR TERMINEE !
+echo ========================================
 pause
