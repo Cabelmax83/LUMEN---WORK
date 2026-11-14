@@ -1,9 +1,9 @@
-
 import pygame, math, pytmx
 from pathlib import Path
 pygame.init()
 
 assets_folder = Path(__file__).parent / "assets"
+animations_folder = assets_folder / "animations"
 
 hero_direction = 0
 hero_animation = "idle"
@@ -40,7 +40,7 @@ def SpriteSheetCutter(image_path, sprite_width, sprite_height):
     return sprites
 
 def load_sprites(list, folder_name):
-    folder_path = assets_folder / folder_name
+    folder_path = animations_folder / folder_name
     for file in folder_path.iterdir():
         list_ = []
         if file.suffix in [".png", ".jpg", ".jpeg"]:
