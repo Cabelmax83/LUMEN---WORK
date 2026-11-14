@@ -3,7 +3,7 @@ from animation import Animation
 from settings import clock, maps_folder
 from player import Player
 from map import Map
-from camera1 import Camera
+from camera import Camera
 pygame.init()
 
 screen = pygame.display.set_mode((800,600))
