@@ -8,7 +8,7 @@ pygame.init()
 
 screen = pygame.display.set_mode((800,600))
 
-# Import the camera
+# Import the camera 
 camera = Camera(800, 600)
 
 # Import the player
