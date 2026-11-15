@@ -12,6 +12,7 @@ class Player():
         self.x = 0
         self.y = 0
         self.speed = 350
+        self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.currentAnimation = 'IDLE'
         self.animationCount = 0
         self.direction = 4
@@ -20,7 +21,11 @@ class Player():
             'RUN': 1
         }
 
-    def UpdatePlayer(self, dt):
+    def UpdatePlayer(self, dt, tmxData):
+        # Variables de Map
+        self.mapTmx = tmxData
+        self.mapWidth = self.mapTmx.width * self.mapTmx.tilewidth
+        self.mapHeight = self.mapTmx.height * self.mapTmx.tileheight
         # Update player direction
         keyboardKeys = pygame.key.get_pressed()
         self.dy = keyboardKeys[pygame.K_s] - keyboardKeys[pygame.K_z]
@@ -39,9 +44,12 @@ class Player():
         if self.dx != 0 or self.dy != 0:
             self.direction = self.directions[(self.dx, self.dy)]
             self.currentAnimation = 'RUN'
+            # if self.x > 0:
             lenght = math.sqrt(self.dx**2 + self.dy**2)
             self.dx /= lenght
             self.dy /= lenght
+            # else:
+            # self.dx = 0
         else:
             self.currentAnimation = 'IDLE'
             
@@ -49,6 +57,7 @@ class Player():
         # Update the player position
         self.x += self.dx * self.speed * dt
         self.y += self.dy * self.speed * dt
+        print(self.x)
         # Increasing and resetting the animationCount
         self.animationCount += 10*dt
         self.sprite = self.playerAnimations.animationList[self.animationStrToInt[self.currentAnimation]]['Animations'][self.direction]['AnimationFrames']

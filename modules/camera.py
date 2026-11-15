@@ -11,7 +11,7 @@ class Camera():
         self.smoothness = 0.10
 
     def UpdateCamera(self, target):
-        # Center the camera
+        # Center the camera and update it with smoothness
         self.targetX = target.x - self.width / (2.2*self.zoom)
         self.targetY = target.y - self.height / (2.2*self.zoom)
         self.offset.x = self.offset.x + (self.targetX - self.offset.x) * self.smoothness

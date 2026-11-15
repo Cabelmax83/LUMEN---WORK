@@ -29,7 +29,7 @@ while gameRunning:
     screen.fill((0, 0, 0))
 
     # Update the player
-    hero.UpdatePlayer(dt)
+    hero.UpdatePlayer(dt, map.tmxData)
 
     # Update the camera
     camera.UpdateCamera(hero)
