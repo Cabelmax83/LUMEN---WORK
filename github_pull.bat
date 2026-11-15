@@ -1,4 +1,3 @@
-
 @echo off
 title LUMEN - GitHub Pull
 
