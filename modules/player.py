@@ -44,12 +44,9 @@ class Player():
         if self.dx != 0 or self.dy != 0:
             self.direction = self.directions[(self.dx, self.dy)]
             self.currentAnimation = 'RUN'
-            # if self.x > 0:
             lenght = math.sqrt(self.dx**2 + self.dy**2)
             self.dx /= lenght
             self.dy /= lenght
-            # else:
-            # self.dx = 0
         else:
             self.currentAnimation = 'IDLE'
             

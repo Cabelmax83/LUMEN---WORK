@@ -49,6 +49,9 @@ while gameRunning:
     # Draw the map
     map.DrawMap(screen, camera)
 
+    # Draw the map collisions for debug
+    map.DrawCollisions(screen, camera)
+
     # Draw the player
     hero.DrawPlayer(screen, camera)
 

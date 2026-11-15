@@ -18,6 +18,17 @@ class Camera():
         self.offset.y = self.offset.y + (self.targetY - self.offset.y) * self.smoothness
 
     def Apply(self, position, image=None):
+        # Manage the apply method for rects
+        if isinstance(position, pygame.Rect):
+            relativePosition = pygame.Vector2(position.topleft) - self.offset
+            screenPosition = relativePosition * self.zoom
+
+            return pygame.Rect(
+                int(screenPosition.x),
+                int(screenPosition.y),
+                int(position.width * self.zoom),
+                int(position.height * self.zoom)
+            )
         relativePosition = pygame.Vector2(position) - self.offset
         screenPosition = relativePosition * self.zoom
         if image != None:
