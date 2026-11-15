@@ -57,7 +57,6 @@ class Player():
         # Update the player position
         self.x += self.dx * self.speed * dt
         self.y += self.dy * self.speed * dt
-        print(self.x)
         # Increasing and resetting the animationCount
         self.animationCount += 10*dt
         self.sprite = self.playerAnimations.animationList[self.animationStrToInt[self.currentAnimation]]['Animations'][self.direction]['AnimationFrames']

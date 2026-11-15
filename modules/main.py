@@ -4,6 +4,7 @@ from settings import clock, maps_folder
 from player import Player
 from map import Map
 from camera import Camera
+from inventory import Inventory
 pygame.init()
 
 screen = pygame.display.set_mode((800,600))
@@ -13,6 +14,9 @@ camera = Camera(800, 600)
 
 # Import the player
 hero = Player(2, 84, 84)
+
+# Import the inventory
+inventory = Inventory(150, 220, 125.5, 125.5)
 
 # Import the map
 map = Map(maps_folder / "map_test.tmx")
@@ -25,6 +29,14 @@ while gameRunning:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
+
+        if event.type == pygame.KEYDOWN:
+            # Open the inventory with the key 'e'
+            if event.key == pygame.K_e:
+                if not inventory.isOpenned:
+                    inventory.isOpenned = True
+                else:
+                    inventory.isOpenned = False
 
     screen.fill((0, 0, 0))
 
@@ -39,6 +51,11 @@ while gameRunning:
 
     # Draw the player
     hero.DrawPlayer(screen, camera)
+
+    # Manage the visibility of the inventory
+    if inventory.isOpenned == True:
+        # Draw the inventory
+        inventory.DrawInventory(screen)
 
     pygame.display.flip()
 
