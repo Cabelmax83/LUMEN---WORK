@@ -9,10 +9,19 @@ class Player():
         self.playerAnimations = Animation(animations_folder, spriteWidth, spriteHeight, numberOfAnimations)
 
         # Manage the player variables
-        self.x = 0
-        self.y = 0
+        self.x = 200
+        self.y = 200
         self.speed = 350
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
+        self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
+        self.spriteWidthAdjusted, self.spriteHeightAdjusted = 32, 18
+
+        self.rect = pygame.Rect(
+            self.x + 26,
+            self.y + 56,
+            self.spriteWidthAdjusted,
+            self.spriteHeightAdjusted
+        )
         self.currentAnimation = 'IDLE'
         self.animationCount = 0
         self.direction = 4
@@ -21,7 +30,7 @@ class Player():
             'RUN': 1
         }
 
-    def UpdatePlayer(self, dt, tmxData):
+    def UpdatePlayer(self, dt, tmxData, collisions):
         # Variables de Map
         self.mapTmx = tmxData
         self.mapWidth = self.mapTmx.width * self.mapTmx.tilewidth
@@ -49,11 +58,33 @@ class Player():
             self.dy /= lenght
         else:
             self.currentAnimation = 'IDLE'
-            
+
+        # Verifying the player collisions
+        self.moveX = self.dx * self.speed * dt
+        self.moveY = self.dy * self.speed * dt
+        predictedRect = self.rect.copy()
+        predictedRect.x += round(self.moveX)
+
+        for rect in collisions:
+            if predictedRect.colliderect(rect):
+                self.moveX = 0
+                break
+
+        predictedRect = self.rect.copy()
+        predictedRect.y += round(self.moveY)
+
+        for rect in collisions:
+            if predictedRect.colliderect(rect):
+                self.moveY = 0
+                break
 
         # Update the player position
-        self.x += self.dx * self.speed * dt
-        self.y += self.dy * self.speed * dt
+        self.x += self.moveX
+        self.y += self.moveY
+
+        self.rect.x = round(self.x + 26)
+        self.rect.y = round(self.y + 56)
+
         # Increasing and resetting the animationCount
         self.animationCount += 10*dt
         self.sprite = self.playerAnimations.animationList[self.animationStrToInt[self.currentAnimation]]['Animations'][self.direction]['AnimationFrames']

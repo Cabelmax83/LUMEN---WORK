@@ -42,5 +42,6 @@ class Map:
         screen.blit(self.scaledMap, camera.Apply((0, 0)))
 
     def DrawCollisions(self, screen, camera):
-        for rect in self.collisions:
-            pygame.draw.rect(screen, (0,0,255), camera.Apply(rect), 2)
+        for i in self.collisions:
+            for rect in self.collisions:
+                pygame.draw.rect(screen, (0,0,255), camera.Apply(rect), 2)
