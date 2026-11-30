@@ -10,6 +10,7 @@ class Map:
         ), pygame.SRCALPHA)
         self.scaledMap = self.mapSurface
         self.lastZoom = 1.0
+        self.mapScaling = 2
         for layer in self.tmxData.visible_layers:
             if isinstance(layer, pytmx.TiledTileLayer):
                 for x, y, gid in layer:
@@ -19,17 +20,43 @@ class Map:
 
         # Manage the collisions
         self.collisions = []
-        collisionLayer = self.tmxData.get_layer_by_name('Collisions')
+        collisionLayer = self.tmxData.get_layer_by_name('collisions')
 
         for obj in collisionLayer:
-            rect = pygame.Rect(obj.x, obj.y, obj.width, obj.height)
+            rect = pygame.Rect(obj.x*self.mapScaling, obj.y*self.mapScaling, obj.width*self.mapScaling, obj.height*self.mapScaling)
             self.collisions.append(rect)
+
+        # Manage the Y-Sorting of the character
+        # self.trees = []
+
+        # treeLayers = [
+        #     self.tmxData.get_layer_by_name('trees'),
+        #     self.tmxData.get_layer_by_name('trees2'),
+        #     self.tmxData.get_layer_by_name('trees3')
+        # ]
+
+    
+
+        # for layer in treeLayers:
+        #     for tree in layer:
+        #         rect = pygame.Rect(
+        #             tree.x * self.mapScaling,
+        #             tree.y * self.mapScaling,
+        #             tree.width * self.mapScaling,
+        #             tree.height * self.mapScaling
+        #         )
+
+        #         self.trees.append({
+        #             "rect": rect,
+        #             "depth": rect.bottom
+        #         })
+
 
     def DrawMap(self, screen, camera):   
         if camera.zoom != self.lastZoom:
             newSize = (
-                int(self.mapSurface.get_width() * camera.zoom),
-                int(self.mapSurface.get_height() * camera.zoom)
+                int(self.mapSurface.get_width() * camera.zoom)*self.mapScaling,
+                int(self.mapSurface.get_height() * camera.zoom)*self.mapScaling
             )
 
             self.scaledMap = pygame.transform.scale(

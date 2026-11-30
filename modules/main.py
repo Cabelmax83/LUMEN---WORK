@@ -13,13 +13,13 @@ screen = pygame.display.set_mode((800,600))
 camera = Camera(800, 600)
 
 # Import the player
-hero = Player(2, 84, 84)
+hero = Player(84, 84)
 
 # Import the inventory
 inventory = Inventory(150, 220, 125.5, 125.5)
 
 # Import the map
-map = Map(maps_folder / "map_test.tmx")
+map = Map(maps_folder / "map.tmx")
 
 gameRunning = True
 while gameRunning:
@@ -37,6 +37,9 @@ while gameRunning:
                     inventory.isOpenned = True
                 else:
                     inventory.isOpenned = False
+            if event.key == pygame.K_f:
+                if not inventory.isOpenned:
+                    hero.isHoldingLantern = True
 
     screen.fill((0, 0, 0))
 
@@ -50,7 +53,7 @@ while gameRunning:
     map.DrawMap(screen, camera)
 
     # Draw the map collisions for debug
-    map.DrawCollisions(screen, camera)
+    # map.DrawCollisions(screen, camera)
 
     # Draw the player
     hero.DrawPlayer(screen, camera)

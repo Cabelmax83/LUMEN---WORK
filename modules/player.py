@@ -4,12 +4,12 @@ from settings import animations_folder, clock
 pygame.init()
 
 class Player():
-    def __init__(self, numberOfAnimations, spriteWidth, spriteHeight):
+    def __init__(self, spriteWidth, spriteHeight):
         # Create a hierarchy for the animations
-        self.playerAnimations = Animation(animations_folder, spriteWidth, spriteHeight, numberOfAnimations)
+        self.playerAnimations = Animation(animations_folder, spriteWidth, spriteHeight)
 
         # Manage the player variables
-        self.x = 200
+        self.x = 100
         self.y = 200
         self.speed = 350
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
@@ -25,10 +25,7 @@ class Player():
         self.currentAnimation = 'IDLE'
         self.animationCount = 0
         self.direction = 4
-        self.animationStrToInt = {
-            'IDLE': 0,
-            'RUN': 1
-        }
+        self.isHoldingLantern = False
 
     def UpdatePlayer(self, dt, tmxData, collisions):
         # Variables de Map
@@ -48,16 +45,19 @@ class Player():
             (-1, 1): 6,   # Down-Left
             (0, 1): 4,    # Down
             (1, 1): 5     # Down-Right
-        }    
+        }  
+
         # Update player animation and current state
         if self.dx != 0 or self.dy != 0:
             self.direction = self.directions[(self.dx, self.dy)]
-            self.currentAnimation = 'RUN'
+            self.currentAnimation = 'run'
             lenght = math.sqrt(self.dx**2 + self.dy**2)
             self.dx /= lenght
             self.dy /= lenght
+        elif self.isHoldingLantern:
+            self.currentAnimation = 'lantern_taking'
         else:
-            self.currentAnimation = 'IDLE'
+            self.currentAnimation = 'idle'
 
         # Verifying the player collisions
         self.moveX = self.dx * self.speed * dt
@@ -87,7 +87,7 @@ class Player():
 
         # Increasing and resetting the animationCount
         self.animationCount += 10*dt
-        self.sprite = self.playerAnimations.animationList[self.animationStrToInt[self.currentAnimation]]['Animations'][self.direction]['AnimationFrames']
+        self.sprite = self.playerAnimations.animationList[self.currentAnimation]['Animations'][self.direction]['AnimationFrames']
         if self.animationCount >= len(self.sprite):
             self.animationCount = 0
 

@@ -4,11 +4,10 @@ from pathlib import Path
 
 
 class Animation:
-    def __init__(self, folderPath, spriteWidth, spriteHeight, numberOfDirections):
+    def __init__(self, folderPath, spriteWidth, spriteHeight):
+        self.animationList = {}
 
-        self.animationList = []
-
-        for animationFolder in folderPath.iterdir():
+        for animationFolder in sorted(folderPath.iterdir()):
 
             if not animationFolder.is_dir():
                 continue
@@ -43,4 +42,4 @@ class Animation:
                     currentDirectionAnimation
                 )
 
-            self.animationList.append(currentAnimation)
+            self.animationList[animationFolder.name] = currentAnimation
