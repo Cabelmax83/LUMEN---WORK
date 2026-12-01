@@ -1,6 +1,6 @@
 import pygame
 from animation import Animation
-from settings import clock, maps_folder
+from settings import clock, maps_folder, maps_folder_placeholder
 from player import Player
 from map import Map
 from camera import Camera
@@ -19,7 +19,7 @@ hero = Player(84, 84)
 inventory = Inventory(150, 220, 125.5, 125.5)
 
 # Import the map
-map = Map(maps_folder / "map.tmx")
+map = Map(maps_folder_placeholder / "forest_path_map.tmx")
 
 gameRunning = True
 while gameRunning:
@@ -50,7 +50,7 @@ while gameRunning:
     camera.UpdateCamera(hero)
 
     # Draw the map
-    map.DrawMap(screen, camera)
+    map.DrawMap(screen, camera, hero)
 
     # Draw the map collisions for debug
     # map.DrawCollisions(screen, camera)

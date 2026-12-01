@@ -3,20 +3,68 @@ pygame.init()
 
 class Map:
     def __init__(self, tmxMapPath):
+        self.mapScaling = 2.5
         self.tmxData = pytmx.load_pygame(tmxMapPath)
         self.mapSurface = pygame.Surface((
-            self.tmxData.width * self.tmxData.tilewidth,
-            self.tmxData.height * self.tmxData.tileheight
+            int(self.tmxData.width * self.tmxData.tilewidth * self.mapScaling),
+            int(self.tmxData.height * self.tmxData.tileheight * self.mapScaling)
         ), pygame.SRCALPHA)
+        self.dynamicObjects = []
+        self.shadowObjects = []
         self.scaledMap = self.mapSurface
         self.lastZoom = 1.0
-        self.mapScaling = 2
         for layer in self.tmxData.visible_layers:
             if isinstance(layer, pytmx.TiledTileLayer):
                 for x, y, gid in layer:
                     tile = self.tmxData.get_tile_image_by_gid(gid)
+
                     if tile:
-                        self.mapSurface.blit(tile, (x * self.tmxData.tilewidth, y *self.tmxData.tileheight))
+                        scaledTile = pygame.transform.scale_by(
+                            tile,
+                            self.mapScaling
+                        )
+
+                        self.mapSurface.blit(
+                            scaledTile,
+                            (
+                                round(x * self.tmxData.tilewidth * self.mapScaling),
+                                round(y * self.tmxData.tileheight * self.mapScaling)
+                            )
+                        )
+            elif isinstance(layer, pytmx.TiledObjectGroup):
+                if layer.name == 'Nature' or layer.name == 'Decals':
+                    for obj in layer:
+                        if obj.image:
+                            # self.mapSurface.blit(
+                            #     obj.image,
+                            #     (round(obj.x), round(obj.y))
+                            # )
+                            scaledImage = pygame.transform.scale_by(obj.image, self.mapScaling)
+                            dynamicObject = {
+                                'image': pygame.transform.scale_by(obj.image, self.mapScaling),
+                                'coordinates': (
+                                    round(obj.x * self.mapScaling),
+                                    round(obj.y * self.mapScaling)
+                                ),
+                                'sort_y': (obj.y + obj.height) * self.mapScaling
+                            }
+                            self.dynamicObjects.append(dynamicObject)
+                elif layer.name == 'Shadows':
+                    for obj in layer:
+                        if obj.image:
+                            scaledImage = pygame.transform.scale_by(
+                                obj.image,
+                                self.mapScaling
+                            )
+
+                            self.mapSurface.blit(
+                                scaledImage,
+                                (
+                                    round(obj.x * self.mapScaling),
+                                    round(obj.y * self.mapScaling)
+                                )
+                            )
+
 
         # Manage the collisions
         self.collisions = []
@@ -26,37 +74,33 @@ class Map:
             rect = pygame.Rect(obj.x*self.mapScaling, obj.y*self.mapScaling, obj.width*self.mapScaling, obj.height*self.mapScaling)
             self.collisions.append(rect)
 
-        # Manage the Y-Sorting of the character
-        # self.trees = []
+    def DrawMap(self, screen, camera, player):   
 
-        # treeLayers = [
-        #     self.tmxData.get_layer_by_name('trees'),
-        #     self.tmxData.get_layer_by_name('trees2'),
-        #     self.tmxData.get_layer_by_name('trees3')
-        # ]
+        playerObject = {
+            'name': player,
+            'image': player.image,
+            'coordinates': (player.x, player.y),
+            'sort_y': player.sort_y
+        }
+        renderList = self.dynamicObjects.copy()
 
-    
+        renderList.append(playerObject)
 
-        # for layer in treeLayers:
-        #     for tree in layer:
-        #         rect = pygame.Rect(
-        #             tree.x * self.mapScaling,
-        #             tree.y * self.mapScaling,
-        #             tree.width * self.mapScaling,
-        #             tree.height * self.mapScaling
-        #         )
+        renderList.sort(key=lambda obj: obj['sort_y'])
 
-        #         self.trees.append({
-        #             "rect": rect,
-        #             "depth": rect.bottom
-        #         })
+        for obj in renderList:
+            screen.blit(
+                obj['image'],
+                camera.Apply(obj['coordinates'])
+            )
+        
+        self.dynamicObjects.sort(key=lambda obj: obj['sort_y'])
 
 
-    def DrawMap(self, screen, camera):   
         if camera.zoom != self.lastZoom:
             newSize = (
-                int(self.mapSurface.get_width() * camera.zoom)*self.mapScaling,
-                int(self.mapSurface.get_height() * camera.zoom)*self.mapScaling
+                int(self.mapSurface.get_width() * camera.zoom),
+                int(self.mapSurface.get_height() * camera.zoom)
             )
 
             self.scaledMap = pygame.transform.scale(
@@ -67,6 +111,11 @@ class Map:
             self.lastZoom = camera.zoom
   
         screen.blit(self.scaledMap, camera.Apply((0, 0)))
+        for obj in self.dynamicObjects:
+            screen.blit(
+                obj['image'],
+                camera.Apply(obj['coordinates'])
+            )
 
     def DrawCollisions(self, screen, camera):
         for i in self.collisions:

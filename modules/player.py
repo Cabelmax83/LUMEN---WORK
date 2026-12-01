@@ -15,7 +15,7 @@ class Player():
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.spriteWidthAdjusted, self.spriteHeightAdjusted = 32, 18
-
+        self.sort_y = 0
         self.rect = pygame.Rect(
             self.x + 26,
             self.y + 56,
@@ -59,6 +59,9 @@ class Player():
         else:
             self.currentAnimation = 'idle'
 
+        # Update the player Y-sorting
+        self.sort_y = self.y + self.spriteHeight
+
         # Verifying the player collisions
         self.moveX = self.dx * self.speed * dt
         self.moveY = self.dy * self.speed * dt
@@ -90,9 +93,10 @@ class Player():
         self.sprite = self.playerAnimations.animationList[self.currentAnimation]['Animations'][self.direction]['AnimationFrames']
         if self.animationCount >= len(self.sprite):
             self.animationCount = 0
+         # Player image
+        self.image = self.sprite[math.floor(self.animationCount)]
 
 
     def DrawPlayer(self, screen, camera):
-        self.image = self.sprite[math.floor(self.animationCount)]
         self.image, self.position = camera.Apply((self.x,self.y), self.image)
         screen.blit(self.image, self.position)
