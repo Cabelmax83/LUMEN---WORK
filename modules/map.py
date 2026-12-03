@@ -1,142 +1,123 @@
-import pygame
-import pytmx
-
+import pygame, pytmx
+pygame.init()
 
 class Map:
     def __init__(self, tmxMapPath):
-        self.mapScale = 3
+        self.mapScaling = 2.5
         self.tmxData = pytmx.load_pygame(tmxMapPath)
-
-        mapWidth = self.tmxData.width * self.tmxData.tilewidth
-        mapHeight = self.tmxData.height * self.tmxData.tileheight
-
-        self.mapSurface = pygame.Surface(
-            (mapWidth, mapHeight),
-            pygame.SRCALPHA
-        )
-
+        self.mapSurface = pygame.Surface((
+            int(self.tmxData.width * self.tmxData.tilewidth * self.mapScaling),
+            int(self.tmxData.height * self.tmxData.tileheight * self.mapScaling)
+        ), pygame.SRCALPHA)
         self.dynamicObjects = []
-        self.collisions = []
-
-        # Dessine les couches de tuiles et les ombres à leur taille d'origine.
+        self.shadowObjects = []
+        self.scaledMap = self.mapSurface
+        self.lastZoom = 1.0
         for layer in self.tmxData.visible_layers:
             if isinstance(layer, pytmx.TiledTileLayer):
                 for x, y, gid in layer:
-                    if gid == 0:
-                        continue
+                    tile = self.tmxData.get_tile_image_by_gid(gid)
 
-                    image = self.tmxData.get_tile_image_by_gid(gid)
-                    if image is not None:
-                        self.mapSurface.blit(
-                            image,
-                            (
-                                x * self.tmxData.tilewidth,
-                                y * self.tmxData.tileheight
-                            )
+                    if tile:
+                        scaledTile = pygame.transform.scale_by(
+                            tile,
+                            self.mapScaling
                         )
 
+                        self.mapSurface.blit(
+                            scaledTile,
+                            (
+                                round(x * self.tmxData.tilewidth * self.mapScaling),
+                                round(y * self.tmxData.tileheight * self.mapScaling)
+                            )
+                        )
             elif isinstance(layer, pytmx.TiledObjectGroup):
-                if layer.name == "Shadows":
+                if layer.name == 'Nature' or layer.name == 'Decals':
                     for obj in layer:
-                        if obj.image is not None:
-                            self.mapSurface.blit(
+                        if obj.image:
+                            # self.mapSurface.blit(
+                            #     obj.image,
+                            #     (round(obj.x), round(obj.y))
+                            # )
+                            scaledImage = pygame.transform.scale_by(obj.image, self.mapScaling)
+                            dynamicObject = {
+                                'image': pygame.transform.scale_by(obj.image, self.mapScaling),
+                                'coordinates': (
+                                    round(obj.x * self.mapScaling),
+                                    round(obj.y * self.mapScaling)
+                                ),
+                                'sort_y': (obj.y + obj.height) * self.mapScaling
+                            }
+                            self.dynamicObjects.append(dynamicObject)
+                elif layer.name == 'Shadows':
+                    for obj in layer:
+                        if obj.image:
+                            scaledImage = pygame.transform.scale_by(
                                 obj.image,
-                                (round(obj.x), round(obj.y))
+                                self.mapScaling
                             )
 
-                elif layer.name in ("Nature", "Decals"):
-                    for obj in layer:
-                        if obj.image is not None:
-                            self.dynamicObjects.append({
-                                "image": obj.image,
-                                "coordinates": (
-                                    round(obj.x),
-                                    round(obj.y)
-                                ),
-                                "sort_y": obj.y + obj.height
-                            })
+                            self.mapSurface.blit(
+                                scaledImage,
+                                (
+                                    round(obj.x * self.mapScaling),
+                                    round(obj.y * self.mapScaling)
+                                )
+                            )
 
-        # Charge les rectangles de collision si la couche existe.
-        try:
-            collisionLayer = self.tmxData.get_layer_by_name("collisions")
-        except ValueError:
-            collisionLayer = None
 
-        if collisionLayer is not None:
-            for obj in collisionLayer:
-                self.collisions.append(
-                    pygame.Rect(
-                        round(obj.x),
-                        round(obj.y),
-                        round(obj.width),
-                        round(obj.height)
-                    )
-                )
+        # Manage the collisions
+        self.collisions = []
+        collisionLayer = self.tmxData.get_layer_by_name('collisions')
 
-        self.lastZoom = None
-        self.scaledMap = self.mapSurface
+        for obj in collisionLayer:
+            rect = pygame.Rect(obj.x*self.mapScaling, obj.y*self.mapScaling, obj.width*self.mapScaling, obj.height*self.mapScaling)
+            self.collisions.append(rect)
 
-    def DrawMap(self, screen, camera, player):
-        # L'échelle x3 s'applique à la carte affichée.
-        # Les positions restent dans les unités d'origine pour la caméra.
-        combinedZoom = self.mapScale * camera.zoom
+    def DrawMap(self, screen, camera, player):   
 
-        if combinedZoom != self.lastZoom:
-            newSize = (
-                max(1, round(self.mapSurface.get_width() * combinedZoom)),
-                max(1, round(self.mapSurface.get_height() * combinedZoom))
+        playerObject = {
+            'name': player,
+            'image': player.image,
+            'coordinates': (player.x, player.y),
+            'sort_y': player.sort_y
+        }
+        renderList = self.dynamicObjects.copy()
+
+        renderList.append(playerObject)
+
+        renderList.sort(key=lambda obj: obj['sort_y'])
+
+        for obj in renderList:
+            screen.blit(
+                obj['image'],
+                camera.Apply(obj['coordinates'])
             )
+        
+        self.dynamicObjects.sort(key=lambda obj: obj['sort_y'])
+
+
+        if camera.zoom != self.lastZoom:
+            newSize = (
+                int(self.mapSurface.get_width() * camera.zoom),
+                int(self.mapSurface.get_height() * camera.zoom)
+            )
+
             self.scaledMap = pygame.transform.scale(
                 self.mapSurface,
                 newSize
             )
-            self.lastZoom = combinedZoom
 
-        # Place le fond agrandi selon l'offset de la caméra.
-        mapPosition = pygame.Vector2(-camera.offset.x, -camera.offset.y)
-        mapPosition *= combinedZoom
-        screen.blit(self.scaledMap, mapPosition)
-
-        # Garde les objets dans les coordonnées et le tri du script d'origine.
-        renderList = self.dynamicObjects.copy()
-        renderList.append({
-            "image": player.image,
-            "coordinates": (player.x, player.y),
-            "sort_y": player.sort_y
-        })
-        renderList.sort(key=lambda item: item["sort_y"])
-
-        for item in renderList:
-            image = item["image"]
-            zoomedImage = pygame.transform.scale(
-                image,
-                (
-                    max(1, round(image.get_width() * combinedZoom)),
-                    max(1, round(image.get_height() * combinedZoom))
-                )
+            self.lastZoom = camera.zoom
+  
+        screen.blit(self.scaledMap, camera.Apply((0, 0)))
+        for obj in self.dynamicObjects:
+            screen.blit(
+                obj['image'],
+                camera.Apply(obj['coordinates'])
             )
-
-            # Même transformation pour leurs positions que pour le fond.
-            objectPosition = pygame.Vector2(item["coordinates"])
-            objectPosition -= camera.offset
-            objectPosition *= combinedZoom
-
-            screen.blit(zoomedImage, objectPosition)
 
     def DrawCollisions(self, screen, camera):
-        combinedZoom = self.mapScale * camera.zoom
-
-        for rect in self.collisions:
-            scaledRect = pygame.Rect(
-                round((rect.x - camera.offset.x) * combinedZoom),
-                round((rect.y - camera.offset.y) * combinedZoom),
-                round(rect.width * combinedZoom),
-                round(rect.height * combinedZoom)
-            )
-
-            pygame.draw.rect(
-                screen,
-                (0, 0, 255),
-                scaledRect,
-                2
-            )
+        for i in self.collisions:
+            for rect in self.collisions:
+                pygame.draw.rect(screen, (0,0,255), camera.Apply(rect), 2)
