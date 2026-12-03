@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="379">
- <tileset firstgid="1" source="../../../../../Downloads/assets_map_placeholder/ground_fills.tsx"/>
- <tileset firstgid="5" source="../../../../../Downloads/assets_map_placeholder/ground_edges.tsx"/>
- <tileset firstgid="29" source="../../../../../Downloads/assets_map_placeholder/nature.tsx"/>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="381">
+ <tileset firstgid="1" source="ground_fills.tsx"/>
+ <tileset firstgid="5" source="ground_edges.tsx"/>
+ <tileset firstgid="29" source="nature.tsx"/>
  <layer id="1" name="Grass (base)" width="24" height="16">
   <data encoding="csv">
 1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,

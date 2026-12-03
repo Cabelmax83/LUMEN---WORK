@@ -1,66 +1,49 @@
 import pygame
-from animation import Animation
-from settings import clock, maps_folder, maps_folder_placeholder
+
+from settings import clock, maps_folder_placeholder
 from player import Player
 from map import Map
 from camera import Camera
 from inventory import Inventory
+
+
 pygame.init()
 
-screen = pygame.display.set_mode((800,600))
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("LUMEN")
 
-# Import the camera 
 camera = Camera(800, 600)
-
-# Import the player
 hero = Player(84, 84)
-
-# Import the inventory
 inventory = Inventory(150, 220, 125.5, 125.5)
 
-# Import the map
+# Cette ligne charge forest_path_map.tmx.
 map = Map(maps_folder_placeholder / "forest_path_map.tmx")
 
 gameRunning = True
-while gameRunning:
 
+while gameRunning:
     dt = clock.tick(60) / 1000
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
 
-        if event.type == pygame.KEYDOWN:
-            # Open the inventory with the key 'e'
+        elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_e:
-                if not inventory.isOpenned:
-                    inventory.isOpenned = True
-                else:
-                    inventory.isOpenned = False
-            if event.key == pygame.K_f:
-                if not inventory.isOpenned:
-                    hero.isHoldingLantern = True
+                inventory.isOpenned = not inventory.isOpenned
+
+            elif event.key == pygame.K_f and not inventory.isOpenned:
+                hero.isHoldingLantern = True
 
     screen.fill((0, 0, 0))
 
-    # Update the player
     hero.UpdatePlayer(dt, map.tmxData, map.collisions)
-
-    # Update the camera
     camera.UpdateCamera(hero)
 
-    # Draw the map
     map.DrawMap(screen, camera, hero)
-
-    # Draw the map collisions for debug
-    # map.DrawCollisions(screen, camera)
-
-    # Draw the player
     hero.DrawPlayer(screen, camera)
 
-    # Manage the visibility of the inventory
-    if inventory.isOpenned == True:
-        # Draw the inventory
+    if inventory.isOpenned:
         inventory.DrawInventory(screen)
 
     pygame.display.flip()

@@ -15,7 +15,6 @@ class Player():
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.spriteWidthAdjusted, self.spriteHeightAdjusted = 32, 18
-        self.sort_y = 0
         self.rect = pygame.Rect(
             self.x + 26,
             self.y + 56,
