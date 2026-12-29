@@ -1,0 +1,51 @@
+{
+    "activeFile": "C:/Users/ocabe/Desktop/LUMEN/assets/maps/MAP_PROTOTYPE.tmx",
+    "expandedProjectPaths": [
+    ],
+    "fileStates": {
+        "C:/Users/ocabe/Desktop/LUMEN/assets/maps/MAP_PROTOTYPE.tmx": {
+            "scale": 1.8262931034482757,
+            "selectedLayer": 2,
+            "viewCenter": {
+                "x": 417.78616945952325,
+                "y": 164.81472740146333
+            }
+        },
+        "PROTOTYPE_TILED_FILES/Decorations.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "PROTOTYPE_TILED_FILES/Tileset.tsx": {
+            "scaleInDock": 2,
+            "scaleInEditor": 1
+        },
+        "PROTOTYPE_TILED_FILES/Tileset1xPadding.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1,
+            "scaleInEditor": 4
+        }
+    },
+    "last.imagePath": "C:/Users/ocabe/Desktop/LUMEN/tiled_projects/PROTOTYPE_PACK/Decorations",
+    "map.height": 29,
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 35,
+    "openFiles": [
+        "C:/Users/ocabe/Desktop/LUMEN/assets/maps/MAP_PROTOTYPE.tmx",
+        "PROTOTYPE_TILED_FILES/Tileset.tsx",
+        "PROTOTYPE_TILED_FILES/Decorations.tsx"
+    ],
+    "project": "map_prototype.tiled-project",
+    "recentFiles": [
+        "PROTOTYPE_TILED_FILES/Decorations.tsx",
+        "PROTOTYPE_TILED_FILES/Tileset.tsx",
+        "C:/Users/ocabe/Desktop/LUMEN/assets/maps/MAP_PROTOTYPE.tmx",
+        "PROTOTYPE_TILED_FILES/Tileset1xPadding.tsx"
+    ],
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
+}

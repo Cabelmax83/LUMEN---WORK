@@ -35,18 +35,22 @@ class Map:
                 if layer.name == 'Nature' or layer.name == 'Decals':
                     for obj in layer:
                         if obj.image:
-                            # self.mapSurface.blit(
-                            #     obj.image,
-                            #     (round(obj.x), round(obj.y))
-                            # )
                             scaledImage = pygame.transform.scale_by(obj.image, self.mapScaling)
+                            
+                            # Formule exacte basée sur l'ancrage officiel (milieu de la base) :
+                            # X = obj.x moins la moitié de la largeur de l'image (pour centrer)
+                            # Y = obj.y moins toute la hauteur de l'image (pour poser le bas sur obj.y)
+                            draw_x = obj.x - (obj.image.get_width() / 2)
+                            draw_y = obj.y - obj.image.get_height()
+
                             dynamicObject = {
-                                'image': pygame.transform.scale_by(obj.image, self.mapScaling),
+                                'image': scaledImage,
                                 'coordinates': (
-                                    round(obj.x * self.mapScaling),
-                                    round(obj.y * self.mapScaling)
+                                    round(draw_x * self.mapScaling),
+                                    round(draw_y * self.mapScaling)
                                 ),
-                                'sort_y': (obj.y + obj.height) * self.mapScaling
+                                # Le tri de profondeur utilise directement obj.y (la ligne des pieds)
+                                'sort_y': obj.y * self.mapScaling
                             }
                             self.dynamicObjects.append(dynamicObject)
                 elif layer.name == 'Shadows':
@@ -66,12 +70,21 @@ class Map:
                             )
 
 
-        # Manage the collisions
+       # Manage the collisions
         self.collisions = []
         collisionLayer = self.tmxData.get_layer_by_name('collisions')
 
         for obj in collisionLayer:
-            rect = pygame.Rect(obj.x*self.mapScaling, obj.y*self.mapScaling, obj.width*self.mapScaling, obj.height*self.mapScaling)
+            # Si vos rectangles dans Tiled sont ancrés par leur base :
+            draw_x = obj.x
+            draw_y = obj.y
+
+            rect = pygame.Rect(
+                draw_x * self.mapScaling, 
+                draw_y * self.mapScaling, 
+                obj.width * self.mapScaling, 
+                obj.height * self.mapScaling
+            )
             self.collisions.append(rect)
 
     def DrawMap(self, screen, camera, player):   

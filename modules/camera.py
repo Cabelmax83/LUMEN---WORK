@@ -34,7 +34,7 @@ class Camera():
         if image != None:
             newSize = (
                     int(image.get_width() * self.zoom),
-                    int(image.get_height() * self.zoom)
+                    int(image.get_height() * self.zoom) 
                 )
 
             image = pygame.transform.scale(image, newSize)  

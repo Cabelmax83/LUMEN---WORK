@@ -58,6 +58,7 @@ class Player():
         else:
             self.currentAnimation = 'idle'
 
+
         # Update the player Y-sorting
         self.sort_y = self.y + self.spriteHeight
 
@@ -94,6 +95,13 @@ class Player():
             self.animationCount = 0
          # Player image
         self.image = self.sprite[math.floor(self.animationCount)]
+
+    def LanternEquiping(self):
+        # Catch when the player wants to take the lantern
+        if self.isHoldingLantern:
+            self.isHoldingLantern = False
+        else:
+            self.isHoldingLantern = True
 
 
     def DrawPlayer(self, screen, camera):
