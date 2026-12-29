@@ -97,7 +97,7 @@ class Map:
         }
         renderList = self.dynamicObjects.copy()
 
-        renderList.append(playerObject)
+        # renderList.append(playerObject)
 
         renderList.sort(key=lambda obj: obj['sort_y'])
 
